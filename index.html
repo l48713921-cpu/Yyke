@@ -30,8 +30,8 @@ import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples
 const root=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ec5d5);scene.fog=new THREE.Fog(0x9ec5d5,100,190);
 const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,400);camera.position.set(65,65,78);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
-const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=22;orbit.maxDistance=125;orbit.target.set(0,0,0);orbit.enabled=false;
-camera.position.set(0,1.7,4);camera.rotation.order='YXZ';
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=22;orbit.maxDistance=150;orbit.target.set(0,0,0);orbit.enabled=true;
+camera.position.set(65,65,78);camera.rotation.order='YXZ';
 scene.add(new THREE.HemisphereLight(0xeaf5ff,0x806044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.7);sun.position.set(-35,80,40);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
 const sand=mat(0xd8c39c),brick=mat(0xb8754c),turq=mat(0x168c91),blue=mat(0x236b9a),tile=mat(0x164c76),stone=mat(0xe4d5b6),dark=mat(0x9a6849);
@@ -59,7 +59,7 @@ box(23,13,9,0,6.5,-35,stone);box(26,1,11,0,13.3,-35,brick);box(13,8,.5,0,8,-30.3
 function tag(t,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='#102234dd';q.beginPath();q.roundRect(5,5,502,118,20);q.fill();q.fillStyle='white';q.font='bold 43px Tahoma';q.textAlign='center';q.textBaseline='middle';q.fillText(t,256,65);let tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));sp.position.set(x,y,z);sp.scale.set(18,4.5,1);scene.add(sp)}
 tag('مسجد امام',0,22,29);tag('مسجد شیخ لطف‌الله',43,20,0);tag('عمارت عالی‌قاپو',-43,23,0);tag('سردر بازار قیصریه',0,20,-35);
 document.querySelector('#loading').style.display='none';
-let walking=true,yaw=0,pitch=0,moveX=0,moveY=0,keys={};
+let walking=false,yaw=0,pitch=0,moveX=0,moveY=0,keys={};
 const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
 function setWalk(on){walking=on;orbit.enabled=!on;stick.style.display=on?'flex':'none';document.querySelector('#walkHelp').style.display=on?'block':'none';document.querySelector('#walkMode').textContent=on?'خروج از پیاده‌روی':'شروع پیاده‌روی';
 if(on){camera.position.set(0,1.7,4);yaw=0;pitch=0;camera.rotation.set(0,0,0);}}
@@ -75,7 +75,10 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(!walking||e.clientX<in
 renderer.domElement.addEventListener('pointermove',e=>{if(!walking||lookPointer!==e.pointerId)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch-=dy*.004;pitch=Math.max(-1.15,Math.min(1.15,pitch));camera.rotation.set(pitch,yaw,0,'YXZ')});
 renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
 const views={center:[65,65,78,0,0,0],imam:[25,28,48,0,7,29],sheikh:[68,28,25,43,6,0],ali:[-70,28,25,-43,8,0],bazaar:[25,27,-70,0,6,-35]};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setWalk(false);let v=views[b.dataset.go];camera.position.set(v[0],v[1],v[2]);orbit.target.set(v[3],v[4],v[5])});
+const descriptions={center:'میدان نقش جهان در دورهٔ صفوی و به روزگار شاه عباس اول شکل گرفت. این میدان حدود ۵۶۰ متر طول و ۱۶۰ متر عرض دارد و در سال ۱۹۷۹ در فهرست میراث جهانی یونسکو ثبت شد.',imam:'مسجد امام یا مسجد شاه عباسی در ضلع جنوبی میدان قرار دارد. ساخت آن در روزگار شاه عباس اول آغاز شد و از نمونه‌های برجستهٔ معماری صفوی است. ورودی مسجد رو به میدان است، اما فضای اصلی نماز برای جهت قبله چرخیده است.',sheikh:'مسجد شیخ لطف‌الله در ضلع شرقی میدان قرار دارد. این مسجد در اوایل سدهٔ یازدهم هجری برای دربار صفوی ساخته شد؛ گنبد کرم‌رنگ و کاشی‌کاری ظریف آن از ویژگی‌های شاخص بناست. مسجد مناره و حیاط معمولِ بسیاری از مسجدها را ندارد.',ali:'عمارت عالی‌قاپو در ضلع غربی میدان، ورودی تشریفاتی مجموعهٔ حکومتی صفوی بود. ایوان ستون‌دار آن رو به میدان باز می‌شود و تالارها و اتاق‌های داخلی‌اش با نقاشی و تزئینات شناخته می‌شوند.',bazaar:'سردر قیصریه در ضلع شمالی میدان، ورودی بازار بزرگ اصفهان است. این سردر پیوند میدان را با شبکهٔ تاریخی بازار برقرار می‌کرد و بخشی از زندگی اقتصادی و اجتماعی شهر صفوی بود.'};
+function showInfo(key){setWalk(false);document.querySelector('#photoTitle').textContent=({center:'میدان نقش جهان',imam:'مسجد امام (مسجد شاه عباسی)',sheikh:'مسجد شیخ لطف‌الله',ali:'عمارت عالی‌قاپو',bazaar:'سردر بازار قیصریه'})[key];document.querySelector('#photoText').textContent=descriptions[key];document.querySelector('#realPhoto').src=key==='imam'?'https://thedispatch.blob.core.windows.net/thedispatchimages/2020/03/9-min.jpg':'https://behdasht.news/images/upfiles/20240713/GSV70sYWAAE1f2o.jpg';document.querySelector('#photoPanel').style.display='block';}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{let key=b.dataset.go;let v=views[key];if(!walking){camera.position.set(v[0],v[1],v[2]);orbit.target.set(v[3],v[4],v[5]);}showInfo(key)});
+document.querySelector('#openPhotos').onclick=()=>showInfo('center');document.querySelector('#closePhoto').onclick=()=>document.querySelector('#photoPanel').style.display='none';
 document.querySelector('#reset').onclick=()=>{let v=views.center;camera.position.set(...v.slice(0,3));orbit.target.set(...v.slice(3))};
 let night=false;document.querySelector('#night').onclick=()=>{night=!night;scene.background.set(night?0x081326:0x9ec5d5);scene.fog.color.set(night?0x081326:0x9ec5d5);sun.intensity=night?.45:2.7};
 const clock=new THREE.Clock();
