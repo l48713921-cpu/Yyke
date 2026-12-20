@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فیلم‌ساز فارسی</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f5f7ff;font-family:Tahoma,Arial,sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 20% 0%,#263b70 0,transparent 45%),radial-gradient(ellipse at 90% 90%,#42265f 0,transparent 38%)}
+main{width:min(920px,94%);margin:28px auto}.brand{font-size:14px;color:#aab8e8;letter-spacing:1px}.panel{background:#121a30;border:1px solid #293655;border-radius:22px;padding:22px;margin-top:18px;box-shadow:0 16px 50px #0005}h1{font-size:clamp(26px,5vw,42px);margin:10px 0}.sub{color:#b9c5e5;line-height:1.9}label{display:block;margin:16px 0 8px;color:#dce5ff}textarea,select,input{width:100%;background:#0b1224;color:white;border:1px solid #354568;border-radius:12px;padding:13px;font:inherit}textarea{min-height:115px;resize:vertical}button{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:bold;cursor:pointer;background:#8ba8ff;color:#10172b;margin:12px 6px 0 0}button.secondary{background:#273653;color:#eaf0ff}button:disabled{opacity:.5;cursor:wait}.preview{height:310px;border-radius:16px;background:linear-gradient(135deg,#162d59,#512e67);display:grid;place-items:center;text-align:center;padding:30px;margin-top:16px;overflow:hidden}.preview strong{font-size:clamp(24px,5vw,42px);line-height:1.6;text-shadow:0 4px 20px #0008;white-space:pre-wrap;overflow-wrap:anywhere}.hint{font-size:13px;color:#9eacd0;line-height:1.9}.status{margin-top:12px;color:#c5d5ff;min-height:24px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}.panel{padding:16px}.preview{height:250px}}
+</style></head>
+<body><main>
+<div class="brand">ابزار ساخت ویدیو · نسخه آزمایشی</div>
+<h1>متنت را به ویدیوی متحرک تبدیل کن 🎬</h1>
+<p class="sub">متن فارسی‌ات را بنویس، ظاهر ویدیو را انتخاب کن و خروجی ویدیویی بگیر. این نسخه بدون نصب برنامه و مستقیماً در مرورگر کار می‌کند.</p>
+<section class="panel">
+<label for="words">متن ویدیو</label><textarea id="words" placeholder="مثلاً: به دنیای ایده‌های تازه خوش آمدید...">به دنیای ایده‌های تازه خوش آمدید</textarea>
+<div class="row"><div><label for="theme">پس‌زمینه</label><select id="theme"><option value="blue">آبی سینمایی</option><option value="purple">بنفش</option><option value="sunset">غروب</option><option value="green">سبز</option></select></div><div><label for="duration">مدت ویدیو</label><select id="duration"><option value="6">۶ ثانیه</option><option value="10">۱۰ ثانیه</option><option value="15">۱۵ ثانیه</option></select></div></div>
+<div class="preview" id="preview"><strong id="previewText">به دنیای ایده‌های تازه خوش آمدید</strong></div>
+<button id="make">ساخت ویدیو</button><button class="secondary" id="previewBtn">پیش‌نمایش متن</button>
+<div class="status" id="status" aria-live="polite"></div><p class="hint">خروجی این نسخه یک ویدیوی متحرک متنی با فرمت WebM است. ساخت صحنه‌های واقعی با هوش مصنوعی (مثل تبدیل متن به فیلم سینمایی) به اتصال یک سرویس تولید ویدیو و کلید API نیاز دارد و هنوز در این نسخه فعال نیست.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const palettes={blue:['#102b55','#3866a8'],purple:['#30164f','#874c91'],sunset:['#6c2d42','#e28b54'],green:['#123e3b','#4a9472']};
+function update(){ $('previewText').textContent=$('words').value.trim()||'متن ویدیوی شما'; const c=palettes[$('theme').value];$('preview').style.background='linear-gradient(135deg,'+c[0]+','+c[1]+')';}
+$('previewBtn').onclick=update;$('words').oninput=update;$('theme').onchange=update;
+$('make').onclick=async()=>{
+ const text=$('words').value.trim();if(!text){$('status').textContent='اول یک متن بنویس.';return;}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){$('status').textContent='مرورگر این گوشی امکان ضبط ویدیو را پشتیبانی نمی‌کند.';return;}
+ const btn=$('make');btn.disabled=true;$('status').textContent='در حال ساخت ویدیو...';
+ try{
+ const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d');const colors=palettes[$('theme').value];const stream=canvas.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+ const rec=new MediaRecorder(stream,{mimeType:mime});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise(resolve=>rec.onstop=()=>resolve());rec.start();
+ const duration=Number($('duration').value)*1000,start=performance.now();
+ function frame(now){const t=Math.min(1,(now-start)/duration);const g=ctx.createLinearGradient(0,0,1280,720);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
+ ctx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<8;i++){ctx.beginPath();ctx.arc((i*197+now*.025)%1400,100+i*83,70+i%3*20,0,Math.PI*2);ctx.fill();}
+ ctx.globalAlpha=Math.min(1,t*5,(1-t)*5+0.15);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#0008';ctx.shadowBlur=22;
+ const lines=[];const words=text.split(/\s+/);let line='';for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>1000&&line){lines.push(line);line=w;}else line=test;}if(line)lines.push(line);
+ const fontSize=Math.min(62,Math.floor(460/Math.max(1,lines.length)));ctx.font='bold '+fontSize+'px Tahoma,Arial';const y=360-(lines.length-1)*fontSize*.7/2+(1-t)*50;lines.forEach((l,i)=>ctx.fillText(l,640,y+i*fontSize*1.35));ctx.shadowBlur=0;ctx.globalAlpha=1;
+ if(t<1)requestAnimationFrame(frame);else setTimeout(()=>rec.stop(),150);
+ }
+ requestAnimationFrame(frame);await done;stream.getTracks().forEach(x=>x.stop());const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='video-farsi.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('status').textContent='ویدیو ساخته شد؛ فایل در دانلودهای گوشی ذخیره می‌شود.';
+ }catch(e){$('status').textContent='ساخت ویدیو انجام نشد. مرورگر را به‌روز کن و دوباره امتحان کن.';}finally{btn.disabled=false;}
+};
+update();
+</script></body></html>
