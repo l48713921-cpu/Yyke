@@ -63,6 +63,7 @@ let walking=false,yaw=0,pitch=0,moveX=0,moveY=0,keys={};
 const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
 function setWalk(on){walking=on;orbit.enabled=!on;stick.style.display=on?'flex':'none';document.querySelector('#walkHelp').style.display=on?'block':'none';document.querySelector('#walkMode').textContent=on?'خروج از پیاده‌روی':'شروع پیاده‌روی';
 if(on){camera.position.set(0,1.7,4);yaw=0;pitch=0;camera.rotation.set(0,0,0);}}
+setWalk(false);
 document.querySelector('#walkMode').onclick=()=>setWalk(!walking);
 stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);moveStick(e)});
 stick.addEventListener('pointermove',e=>{if(e.buttons||e.pressure)moveStick(e)});
