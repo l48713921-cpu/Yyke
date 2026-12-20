@@ -75,7 +75,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(!walking||e.clientX<in
 renderer.domElement.addEventListener('pointermove',e=>{if(!walking||lookPointer!==e.pointerId)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch-=dy*.004;pitch=Math.max(-1.15,Math.min(1.15,pitch));camera.rotation.set(pitch,yaw,0,'YXZ')});
 renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
 const views={center:[65,65,78,0,0,0],imam:[25,28,48,0,7,29],sheikh:[68,28,25,43,6,0],ali:[-70,28,25,-43,8,0],bazaar:[25,27,-70,0,6,-35]};
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{let v=views[b.dataset.go];camera.position.set(v[0],v[1],v[2]);orbit.target.set(v[3],v[4],v[5])});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setWalk(false);let v=views[b.dataset.go];camera.position.set(v[0],v[1],v[2]);orbit.target.set(v[3],v[4],v[5])});
 document.querySelector('#reset').onclick=()=>{let v=views.center;camera.position.set(...v.slice(0,3));orbit.target.set(...v.slice(3))};
 let night=false;document.querySelector('#night').onclick=()=>{night=!night;scene.background.set(night?0x081326:0x9ec5d5);scene.fog.color.set(night?0x081326:0x9ec5d5);sun.intensity=night?.45:2.7};
 const clock=new THREE.Clock();
