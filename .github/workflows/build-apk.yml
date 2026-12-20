@@ -1,0 +1,81 @@
+name: Build Persian Offline Reader APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout app configuration
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Get Android Persian TTS engine
+        run: |
+          git clone --depth 1 https://github.com/am3n/PersianTTS.git engine
+          mkdir -p engine/app/src/main/java/ir/am3n/persian/tts/sample
+          cp app/src/main/java/ir/am3n/persian/tts/sample/MainActivity.kt engine/app/src/main/java/ir/am3n/persian/tts/sample/MainActivity.kt
+          cp persian-tts/src/main/java/com/k2fsa/sherpa/onnx/OfflineTtsConfig.kt engine/persian-tts/src/main/java/com/k2fsa/sherpa/onnx/OfflineTtsConfig.kt
+
+      - name: Add Mana Persian model inside APK
+        run: |
+          set -e
+          MODEL_DIR=engine/persian-tts/src/main/assets/vits-piper-fa_IR-mana-medium
+          mkdir -p "$MODEL_DIR"
+          curl -L --fail --retry 3 "https://huggingface.co/MahtaFetrat/Mana-Persian-Piper/resolve/main/fa_IR-mana-medium.onnx" -o "$MODEL_DIR/fa_IR-mana-medium.onnx"
+          curl -L --fail --retry 3 "https://huggingface.co/MahtaFetrat/Mana-Persian-Piper/resolve/main/fa_IR-mana-medium.onnx.json" -o "$MODEL_DIR/fa_IR-mana-medium.onnx.json"
+          python3 - <<'PY'
+          import json
+          p = "engine/persian-tts/src/main/assets/vits-piper-fa_IR-mana-medium/fa_IR-mana-medium.onnx.json"
+          data = json.load(open(p, encoding="utf-8"))
+          mapping = data.get("phoneme_id_map", {})
+          tokens = {}
+          for token, ids in mapping.items():
+              if isinstance(ids, list):
+                  for idx in ids:
+                      tokens[int(idx)] = token
+              else:
+                  tokens[int(ids)] = token
+          if not tokens:
+              raise SystemExit("phoneme_id_map not found in Mana model config")
+          out = "engine/persian-tts/src/main/assets/vits-piper-fa_IR-mana-medium/tokens.txt"
+          with open(out, "w", encoding="utf-8") as f:
+              for idx in sorted(tokens):
+                  f.write(f"{tokens[idx]} {idx}\n")
+          PY
+
+      - name: Pass selected model to Sherpa engine
+        run: |
+          python3 - <<'PY'
+          p = "engine/persian-tts/src/main/java/ir/am3n/persian/tts/PersianTextToSpeech.kt"
+          s = open(p, encoding="utf-8").read()
+          s = s.replace("context: Context,\n    onInitListener: OnInitListener", "context: Context,\n    private val voice: String = \"gyro\",\n    onInitListener: OnInitListener")
+          s = s.replace("val speakers = initOfflineTTS(context)", "val speakers = initOfflineTTS(context, voice)")
+          s = s.replace("private fun initOfflineTTS(context: Context): Int", "private fun initOfflineTTS(context: Context, voice: String): Int")
+          s = s.replace("config = OfflineTtsConfig.build(context = context)", "config = OfflineTtsConfig.build(context = context, voice = voice)")
+          if "voice: String = \"gyro\"" not in s or "voice = voice" not in s:
+              raise SystemExit("Could not patch Sherpa engine voice selection")
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+
+      - name: Build APK
+        working-directory: engine
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Persian-Offline-Reader-Android9
+          path: engine/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
