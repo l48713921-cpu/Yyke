@@ -2,81 +2,60 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101b2c">
-<title>اصفهان سه‌بعدی | گردش مجازی</title>
+<meta name="theme-color" content="#172b3b"><title>میدان نقش جهان | مدل سه‌بعدی</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b2c;color:#f8f3e8;font-family:Tahoma,Arial,sans-serif}
-#scene{position:fixed;inset:0}canvas{display:block}
-header{position:fixed;top:0;right:0;left:0;padding:18px 20px;pointer-events:none;background:linear-gradient(#0b1528dd,transparent)}
-h1{font-size:clamp(20px,4vw,32px);margin:0 0 7px}.sub{font-size:12px;color:#d7dfeb}
-.panel{position:fixed;right:14px;top:112px;width:min(270px,calc(100vw - 28px));background:#101b2ce8;border:1px solid #ffffff25;border-radius:17px;padding:14px;backdrop-filter:blur(12px);box-shadow:0 10px 35px #0005}
-.panel h2{font-size:15px;margin:0 0 10px}.place{display:block;width:100%;text-align:right;background:#ffffff0b;border:1px solid #ffffff16;color:#f8f3e8;padding:10px 12px;border-radius:10px;margin:7px 0;font:inherit;font-size:13px;cursor:pointer}.place:active,.place:hover{background:#b58a4a55}
-.controls{position:fixed;left:14px;bottom:18px;display:flex;gap:8px;flex-wrap:wrap;max-width:48vw;justify-content:flex-end}
-button.tool{border:1px solid #ffffff30;background:#101b2ce8;color:#fff;padding:11px 13px;border-radius:12px;font:inherit;font-size:12px;cursor:pointer}
-.hint{position:fixed;bottom:18px;right:14px;color:#fff;background:#101b2cbf;border-radius:10px;padding:9px 12px;font-size:11px;max-width:44vw}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#101b2c;color:#f8f3e8;z-index:5;font-size:14px}
-@media(max-width:650px){.panel{top:auto;bottom:76px;right:10px;width:185px;padding:10px;max-height:42vh;overflow:auto}.place{padding:8px;font-size:11px}.controls{left:10px;bottom:10px;max-width:calc(100vw - 210px)}.hint{display:none}header{padding:14px}.sub{max-width:70vw;line-height:1.7}}
-</style>
-</head>
-<body>
-<div id="loading">در حال ساخت شهر سه‌بعدی اصفهان…</div><div id="scene"></div>
-<header><h1>اصفهان؛ نصف جهان</h1><div class="sub">گردش مجازی سه‌بعدی · میدان نقش جهان، مسجد امام، عالی‌قاپو و زاینده‌رود</div></header>
-<aside class="panel"><h2>به کجا برویم؟</h2>
-<button class="place" data-target="square">میدان نقش جهان</button>
-<button class="place" data-target="mosque">مسجد امام</button>
-<button class="place" data-target="ali">کاخ عالی‌قاپو</button>
-<button class="place" data-target="bridge">سی‌وسه‌پل</button>
-<button class="place" data-target="river">زاینده‌رود</button>
-</aside>
-<div class="controls"><button class="tool" id="day">شب / روز</button><button class="tool" id="spin">چرخش خودکار: روشن</button><button class="tool" id="reset">نمای آغازین</button></div>
-<div class="hint">با یک انگشت بچرخان · با دو انگشت زوم و جابه‌جا کن</div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172b3b;color:#fff;font-family:Tahoma,Arial,sans-serif}#view{position:fixed;inset:0}canvas{display:block}
+header{position:fixed;top:0;right:0;padding:16px 18px;pointer-events:none;text-shadow:0 2px 8px #000}h1{font-size:clamp(20px,4vw,30px);margin:0 0 6px}.sub{font-size:12px}
+.panel{position:fixed;right:12px;bottom:12px;width:190px;padding:10px;background:#102234e8;border:1px solid #ffffff30;border-radius:14px}.panel strong{font-size:13px}.panel button,.tools button{display:block;width:100%;margin-top:7px;padding:9px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff12;color:white;font:inherit;font-size:12px}
+.tools{position:fixed;left:12px;bottom:12px;display:flex;gap:7px}.tools button{width:auto;margin:0}
+.tip{position:fixed;left:12px;top:16px;background:#102234c9;padding:9px 11px;border-radius:9px;font-size:11px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#172b3b;z-index:5}
+@media(max-width:520px){.panel{width:155px}.tip{top:68px;max-width:145px;line-height:1.7}.tools{left:10px;bottom:10px;max-width:calc(100vw - 175px);flex-wrap:wrap}.tools button{font-size:10px;padding:8px}}
+</style></head>
+<body><div id="loading">در حال آماده‌سازی میدان نقش جهان…</div><div id="view"></div>
+<header><h1>میدان نقش جهان اصفهان</h1><div class="sub">بازسازی هنری سه‌بعدی · گردش مجازی</div></header>
+<div class="tip">با انگشت بچرخان و با دو انگشت زوم کن</div>
+<aside class="panel"><strong>دیدن بخش‌های میدان</strong>
+<button data-go="center">نمای کلی میدان</button><button data-go="imam">مسجد امام</button><button data-go="sheikh">مسجد شیخ لطف‌الله</button><button data-go="ali">عمارت عالی‌قاپو</button><button data-go="bazaar">سردر بازار قیصریه</button></aside>
+<div class="tools"><button id="reset">نمای آغازین</button><button id="night">شب / روز</button></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-const host=document.getElementById('scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4d8);scene.fog=new THREE.Fog(0x9bc4d8,95,230);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);camera.position.set(65,65,85);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=18;controls.maxDistance=170;controls.target.set(0,0,0);
-scene.add(new THREE.HemisphereLight(0xe4f2ff,0x806044,2));
-const sun=new THREE.DirectionalLight(0xffedcf,3);sun.position.set(-45,90,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const mats={sand:new THREE.MeshStandardMaterial({color:0xc9a875,roughness:1}),wall:new THREE.MeshStandardMaterial({color:0xe4d1aa}),tile:new THREE.MeshStandardMaterial({color:0x168a91}),blue:new THREE.MeshStandardMaterial({color:0x236b9b}),darkblue:new THREE.MeshStandardMaterial({color:0x16496f}),roof:new THREE.MeshStandardMaterial({color:0xb9784e}),grass:new THREE.MeshStandardMaterial({color:0x64865b}),water:new THREE.MeshStandardMaterial({color:0x388eaa,roughness:.25,metalness:.15}),stone:new THREE.MeshStandardMaterial({color:0xb7a080})};
-function box(w,h,d,x,y,z,mat,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
-function cyl(rt,rb,h,x,y,z,mat,seg=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
-function dome(x,z,r,h,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,20,0,Math.PI*2,0,Math.PI/2),mat);m.scale.y=h/r;m.position.set(x,0,z);m.castShadow=true;scene.add(m);cyl(.13,.13,.8,x,h-.1,z,mats.roof,12)}
-// زمین، محله‌ها و خیابان‌ها
-box(230,1,230,0,-.8,0,mats.sand,false);
-for(let i=-5;i<=5;i++){box(230,.08,2.2,0,-.23,i*17,new THREE.MeshStandardMaterial({color:0x9e927e}),false);box(2.2,.09,230,i*17,-.22,0,new THREE.MeshStandardMaterial({color:0x9e927e}),false)}
-// رودخانه و حاشیه سبز
-box(230,.35,18,0,-.05,-67,mats.water,false);box(230,.3,5,0,.0,-79,mats.grass,false);box(230,.3,5,0,.0,-55,mats.grass,false);
-for(let i=0;i<38;i++){const x=-105+i*5.7; cyl(.35,.55,4,x,1.8,-84,mats.grass,8);}
-// خانه‌های محله
-for(let x=-100;x<=100;x+=13)for(let z=-45;z<=45;z+=14){if(Math.abs(x)<48&&Math.abs(z)<34)continue;const w=7+Math.random()*3,d=7+Math.random()*3,h=4+Math.random()*4;box(w,h,d,x,h/2,z,Math.random()>.5?mats.wall:mats.sand);box(w+.3,.5,d+.3,x,h+.15,z,mats.roof)}
-// میدان نقش جهان مستطیل باز و کف سنگی
-box(90,.45,62,0,-.05,0,new THREE.MeshStandardMaterial({color:0xd9c69e}),false);
-for(let x=-42;x<=42;x+=8)for(let z=-27;z<=27;z+=8){box(7.7,.035,7.7,x,.2,z,new THREE.MeshStandardMaterial({color:(x+z)%2?0xcdbb98:0xe4d7b8}),false)}
-// رواق‌های اطراف میدان
-for(let side of [-1,1])for(let i=-5;i<=5;i++){const x=i*8;box(5.5,8,2.4,x,4,side*33,mats.wall);box(5.7,1,2.6,x,8.5,side*33,mats.roof);box(2.8,3.8,.18,x,2,side*31.7,mats.tile)}
-for(let side of [-1,1])for(let i=-3;i<=3;i++){const z=i*8;box(2.4,8,5.5,side*47,4,z,mats.wall);box(2.6,1,5.7,side*47,8.5,z,mats.roof);box(.18,3.8,2.8,side*45.7,2,z,mats.tile)}
-// مسجد امام در جنوب میدان
-box(22,12,12,0,6,25,mats.wall);box(25,1.2,14,0,12.4,25,mats.roof);
-box(12,10,1,0,8,18,mats.tile);box(8,7,.5,0,7,17.2,mats.blue);
-dome(0,25,8,9,mats.tile);
-for(let x of [-10,10]){cyl(1.3,1.8,17,x,8,18,mats.wall);cyl(1.45,1.45,1,x,16.5,18,mats.tile);cyl(.65,1,6,x,20,18,mats.tile);cyl(.9,.9,.8,x,23,18,mats.darkblue)}
-// عالی قاپو غرب میدان
-box(15,17,9,-35,8.5,0,mats.wall);box(17,1,10,-35,17.5,0,mats.roof);box(12,5,2,-35,13,5,mats.tile);for(let x=-40;x<=-30;x+=2.5)box(.45,5,.45,x,13,6,mats.roof);
-// پل سی‌وسه‌پل روی رودخانه
-box(70,1.8,7,0,1,-67,mats.stone);for(let x=-32;x<=32;x+=4){box(1.2,3,7,x,2.5,-67,mats.wall);box(2.5,.4,7,x,4.2,-67,mats.roof)}
-for(let x=-32;x<32;x+=4){const arch=new THREE.Mesh(new THREE.TorusGeometry(1.7,.35,8,20,Math.PI),mats.roof);arch.rotation.z=Math.PI;arch.position.set(x+2,1.5,-63.5);scene.add(arch)}
-// باغچه‌ها و درختان
-for(let i=0;i<32;i++){const x=(Math.random()-.5)*190,z=(Math.random()-.5)*185;if(Math.abs(z+67)<13)continue; cyl(.25,.4,2.5,x,1,z,mats.roof,8);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),mats.grass);crown.position.set(x,2.7,z);crown.castShadow=true;scene.add(crown)}
-// نشانه‌های ساده برای مکان‌ها
-const labels=[];function label(text,x,z){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#10243add';ctx.roundRect(5,5,502,118,20);ctx.fill();ctx.font='bold 48px Tahoma';ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65);const tex=new THREE.CanvasTexture(c);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));sprite.position.set(x,17,z);sprite.scale.set(18,4.5,1);scene.add(sprite);labels.push(sprite)}
-label('میدان نقش جهان',0,-2);label('مسجد امام',0,25);label('کاخ عالی‌قاپو',-35,0);label('سی‌وسه‌پل',0,-67);
-document.getElementById('loading').style.display='none';
-const targets={square:[0,0,0],mosque:[0,7,24],ali:[-35,8,0],bridge:[0,2,-67],river:[0,0,-78]};
-document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{const p=targets[b.dataset.target];controls.target.set(...p);camera.position.set(p[0]+35,p[1]+35,p[2]+38)});
-let night=false,spin=true;document.getElementById('day').onclick=()=>{night=!night;scene.background.set(night?0x081326:0x9bc4d8);scene.fog.color.set(night?0x081326:0x9bc4d8);sun.intensity=night?.45:3;scene.children.filter(o=>o.isHemisphereLight).forEach(o=>o.intensity=night?.35:2)};
-document.getElementById('spin').onclick=e=>{spin=!spin;e.target.textContent='چرخش خودکار: '+(spin?'روشن':'خاموش')};document.getElementById('reset').onclick=()=>{camera.position.set(65,65,85);controls.target.set(0,0,0)};
-function animate(){requestAnimationFrame(animate);if(spin)scene.rotation.y+=.00045;controls.update();renderer.render(scene,camera)}animate();
+const root=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ec5d5);scene.fog=new THREE.Fog(0x9ec5d5,100,190);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,400);camera.position.set(65,65,78);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=22;orbit.maxDistance=125;orbit.target.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0xeaf5ff,0x806044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.7);sun.position.set(-35,80,40);sun.castShadow=true;scene.add(sun);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
+const sand=mat(0xd8c39c),brick=mat(0xb8754c),turq=mat(0x168c91),blue=mat(0x236b9a),tile=mat(0x164c76),stone=mat(0xe4d5b6),dark=mat(0x9a6849);
+function box(w,h,d,x,y,z,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function cyl(rt,rb,h,x,y,z,m,n=24){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
+function dome(x,z,r,h,m){let o=new THREE.Mesh(new THREE.SphereGeometry(r,32,20,0,Math.PI*2,0,Math.PI/2),m);o.scale.y=h/r;o.position.set(x,.2,z);o.castShadow=true;scene.add(o);cyl(.18,.18,.7,x,h,z,brick,12)}
+// فقط محوطه میدان و چهار بنای تاریخی پیرامون آن
+box(112,.7,82,0,-.55,0,sand);
+for(let x=-52;x<=52;x+=8)for(let z=-37;z<=37;z+=8)box(7.7,.045,7.7,x,-.16,z,((x+z)/8)%2?mat(0xcab58e):mat(0xe8d8b8));
+// حوض مرکزی
+box(22,.6,9,0,.1,0,mat(0x4b9eaa));box(20,.2,7,0,.5,0,mat(0x75c2c6));
+// حجره‌های دو طبقه پیرامون میدان
+for(let s of [-1,1])for(let i=-5;i<=5;i++){let x=i*9;box(7,7,3.8,x,3.5,s*39,stone);box(7.3,.65,4.1,x,7.25,s*39,brick);box(3.2,3.2,.22,x,2.1,s*36.95,turq);box(7,6,3.8,x,10.8,s*39,stone);box(7.3,.6,4.1,x,14,s*39,brick)}
+for(let s of [-1,1])for(let i=-3;i<=3;i++){let z=i*10;box(3.8,7,8, s*55,3.5,z,stone);box(4.1,.65,8.2,s*55,7.25,z,brick);box(.22,3.2,3.5,s*52.95,2.1,z,turq);box(3.8,6,8,s*55,10.8,z,stone)}
+// مسجد امام، ضلع جنوبی
+box(25,13,13,0,6.5,29,stone);box(29,1,16,0,13.3,29,brick);box(15,9,1,0,8,22,turq);box(10,6,.35,0,7,21.4,blue);dome(0,29,9,10,turq);
+for(let x of [-11,11]){cyl(1.3,1.8,17,x,8,21,stone);cyl(1.4,1.4,1,x,16.8,21,turq);cyl(.7,1,6,x,20,21,turq)}
+// مسجد شیخ لطف‌الله، ضلع شرقی
+box(16,12,12,43,6,0,stone);box(19,1,14,43,12.5,0,brick);dome(43,0,8,8,turq);box(10,7,.4,43,6,6.2,blue);
+// عمارت عالی‌قاپو، ضلع غربی
+box(17,17,10,-43,8.5,0,stone);box(19,1,12,-43,17.5,0,brick);box(14,5,2,-43,13,6,turq);for(let x=-49;x<=-37;x+=2.4)box(.45,5,.45,x,13,7,brick);
+// سردر قیصریه، ضلع شمالی
+box(23,13,9,0,6.5,-35,stone);box(26,1,11,0,13.3,-35,brick);box(13,8,.5,0,8,-30.3,turq);box(8,5,.3,0,7,-30,blue);
+// برچسب‌های فارسی
+function tag(t,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='#102234dd';q.beginPath();q.roundRect(5,5,502,118,20);q.fill();q.fillStyle='white';q.font='bold 43px Tahoma';q.textAlign='center';q.textBaseline='middle';q.fillText(t,256,65);let tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));sp.position.set(x,y,z);sp.scale.set(18,4.5,1);scene.add(sp)}
+tag('مسجد امام',0,22,29);tag('مسجد شیخ لطف‌الله',43,20,0);tag('عمارت عالی‌قاپو',-43,23,0);tag('سردر بازار قیصریه',0,20,-35);
+document.querySelector('#loading').style.display='none';
+const views={center:[65,65,78,0,0,0],imam:[25,28,48,0,7,29],sheikh:[68,28,25,43,6,0],ali:[-70,28,25,-43,8,0],bazaar:[25,27,-70,0,6,-35]};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{let v=views[b.dataset.go];camera.position.set(v[0],v[1],v[2]);orbit.target.set(v[3],v[4],v[5])});
+document.querySelector('#reset').onclick=()=>{let v=views.center;camera.position.set(...v.slice(0,3));orbit.target.set(...v.slice(3))};
+let night=false;document.querySelector('#night').onclick=()=>{night=!night;scene.background.set(night?0x081326:0x9ec5d5);scene.fog.color.set(night?0x081326:0x9ec5d5);sun.intensity=night?.45:2.7};
+function animate(){requestAnimationFrame(animate);orbit.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
