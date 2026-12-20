@@ -10,11 +10,16 @@ header{position:fixed;top:0;right:0;padding:16px 18px;pointer-events:none;text-s
 .tools{position:fixed;left:12px;bottom:12px;display:flex;gap:7px}.tools button{width:auto;margin:0}
 .tip{position:fixed;left:12px;top:16px;background:#102234c9;padding:9px 11px;border-radius:9px;font-size:11px}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#172b3b;z-index:5}
+
+#walkMode{position:fixed;left:12px;top:58px;z-index:4;padding:10px 13px;border:1px solid #ffffff55;border-radius:12px;background:#075e69;color:#fff;font:inherit}
+#walkHelp{position:fixed;left:12px;top:108px;z-index:3;max-width:175px;padding:8px 10px;border-radius:10px;background:#102234d9;font-size:11px;line-height:1.8}
+#stick{position:fixed;left:22px;bottom:78px;width:116px;height:116px;border-radius:50%;border:2px solid #ffffff70;background:#10223488;z-index:4;touch-action:none;display:flex;align-items:center;justify-content:center}
+#knob{width:48px;height:48px;border-radius:50%;background:#ffffffb8;border:2px solid #fff;pointer-events:none}
 @media(max-width:520px){.panel{width:155px}.tip{top:68px;max-width:145px;line-height:1.7}.tools{left:10px;bottom:10px;max-width:calc(100vw - 175px);flex-wrap:wrap}.tools button{font-size:10px;padding:8px}}
 </style></head>
 <body><div id="loading">در حال آماده‌سازی میدان نقش جهان…</div><div id="view"></div>
 <header><h1>میدان نقش جهان اصفهان</h1><div class="sub">بازسازی هنری سه‌بعدی · گردش مجازی</div></header>
-<div class="tip">با انگشت بچرخان و با دو انگشت زوم کن</div>
+<div class="tip">حالت پیاده‌روی: با جوی‌استیک حرکت کن و با کشیدن صفحه اطراف را ببین</div><button id="walkMode">شروع پیاده‌روی</button><div id="walkHelp">جوی‌استیک پایین صفحه: حرکت<br>کشیدن سمت راست صفحه: نگاه کردن</div><div id="stick"><div id="knob"></div></div>
 <aside class="panel"><strong>دیدن بخش‌های میدان</strong>
 <button data-go="center">نمای کلی میدان</button><button data-go="imam">مسجد امام</button><button data-go="sheikh">مسجد شیخ لطف‌الله</button><button data-go="ali">عمارت عالی‌قاپو</button><button data-go="bazaar">سردر بازار قیصریه</button></aside>
 <div class="tools"><button id="reset">نمای آغازین</button><button id="night">شب / روز</button></div>
@@ -25,7 +30,8 @@ import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples
 const root=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ec5d5);scene.fog=new THREE.Fog(0x9ec5d5,100,190);
 const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,400);camera.position.set(65,65,78);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
-const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=22;orbit.maxDistance=125;orbit.target.set(0,0,0);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=22;orbit.maxDistance=125;orbit.target.set(0,0,0);orbit.enabled=false;
+camera.position.set(0,1.7,4);camera.rotation.order='YXZ';
 scene.add(new THREE.HemisphereLight(0xeaf5ff,0x806044,2));const sun=new THREE.DirectionalLight(0xffedcf,2.7);sun.position.set(-35,80,40);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.88});
 const sand=mat(0xd8c39c),brick=mat(0xb8754c),turq=mat(0x168c91),blue=mat(0x236b9a),tile=mat(0x164c76),stone=mat(0xe4d5b6),dark=mat(0x9a6849);
@@ -53,10 +59,26 @@ box(23,13,9,0,6.5,-35,stone);box(26,1,11,0,13.3,-35,brick);box(13,8,.5,0,8,-30.3
 function tag(t,x,y,z){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='#102234dd';q.beginPath();q.roundRect(5,5,502,118,20);q.fill();q.fillStyle='white';q.font='bold 43px Tahoma';q.textAlign='center';q.textBaseline='middle';q.fillText(t,256,65);let tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));sp.position.set(x,y,z);sp.scale.set(18,4.5,1);scene.add(sp)}
 tag('مسجد امام',0,22,29);tag('مسجد شیخ لطف‌الله',43,20,0);tag('عمارت عالی‌قاپو',-43,23,0);tag('سردر بازار قیصریه',0,20,-35);
 document.querySelector('#loading').style.display='none';
+let walking=true,yaw=0,pitch=0,moveX=0,moveY=0,keys={};
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
+function setWalk(on){walking=on;orbit.enabled=!on;stick.style.display=on?'flex':'none';document.querySelector('#walkHelp').style.display=on?'block':'none';document.querySelector('#walkMode').textContent=on?'خروج از پیاده‌روی':'شروع پیاده‌روی';
+if(on){camera.position.set(0,1.7,4);yaw=0;pitch=0;camera.rotation.set(0,0,0);}}
+document.querySelector('#walkMode').onclick=()=>setWalk(!walking);
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);moveStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.buttons||e.pressure)moveStick(e)});
+function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=39,k=len>max?max/len:1;moveX=dx*k/max;moveY=dy*k/max;knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;}
+function releaseStick(){moveX=0;moveY=0;knob.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let lookPointer=null,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(!walking||e.clientX<innerWidth*.32)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!walking||lookPointer!==e.pointerId)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch-=dy*.004;pitch=Math.max(-1.15,Math.min(1.15,pitch));camera.rotation.set(pitch,yaw,0,'YXZ')});
+renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
 const views={center:[65,65,78,0,0,0],imam:[25,28,48,0,7,29],sheikh:[68,28,25,43,6,0],ali:[-70,28,25,-43,8,0],bazaar:[25,27,-70,0,6,-35]};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{let v=views[b.dataset.go];camera.position.set(v[0],v[1],v[2]);orbit.target.set(v[3],v[4],v[5])});
 document.querySelector('#reset').onclick=()=>{let v=views.center;camera.position.set(...v.slice(0,3));orbit.target.set(...v.slice(3))};
 let night=false;document.querySelector('#night').onclick=()=>{night=!night;scene.background.set(night?0x081326:0x9ec5d5);scene.fog.color.set(night?0x081326:0x9ec5d5);sun.intensity=night?.45:2.7};
-function animate(){requestAnimationFrame(animate);orbit.update();renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(walking){let f=moveY+(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0),s=moveX+(keys.d||keys.arrowright?1:0)+(keys.a||keys.arrowleft?-1:0);let l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const speed=10;camera.position.x+=(-Math.sin(yaw)*(-f)+Math.cos(yaw)*s)*speed*dt;camera.position.z+=(-Math.cos(yaw)*(-f)-Math.sin(yaw)*s)*speed*dt;camera.position.x=Math.max(-49,Math.min(49,camera.position.x));camera.position.z=Math.max(-34,Math.min(34,camera.position.z));camera.position.y=1.7;}else orbit.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
